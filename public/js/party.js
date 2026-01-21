@@ -17,6 +17,7 @@ const rsvpError = document.getElementById('rsvpError');
 
 const urlParams = new URLSearchParams(window.location.search);
 const partyId = urlParams.get('id');
+const prefilledPhone = urlParams.get('phone');
 
 let currentPhone = null;
 let existingRsvpId = null;
@@ -58,7 +59,7 @@ function formatDateTime(isoString) {
 async function loadParty() {
   if (!partyId) {
     showError();
-    return;
+    return false;
   }
 
   try {
@@ -70,8 +71,10 @@ async function loadParty() {
     }
 
     displayParty(data);
+    return true;
   } catch (error) {
     showError();
+    return false;
   }
 }
 
@@ -253,4 +256,51 @@ rsvpForm.addEventListener('submit', async (e) => {
   }
 });
 
-loadParty();
+async function handlePrefilledPhone() {
+  if (!prefilledPhone) return;
+
+  const normalized = normalizePhone(prefilledPhone);
+  if (!normalized) return;
+
+  currentPhone = normalized;
+
+  try {
+    const response = await fetch(`/api/parties/${partyId}/rsvp/check?phone=${encodeURIComponent(currentPhone)}`);
+    const data = await response.json();
+
+    if (!response.ok) return;
+
+    phoneForm.style.display = 'none';
+    rsvpForm.style.display = 'block';
+
+    if (data.exists) {
+      isEditMode = true;
+      existingRsvpId = data.rsvp.id;
+      rsvpTitle.textContent = 'Plans changed?';
+      rsvpBtn.textContent = 'Update RSVP';
+
+      document.getElementById('name').value = data.rsvp.name;
+      if (data.rsvp.status === 'going') {
+        document.getElementById('going').checked = true;
+      } else {
+        document.getElementById('notGoing').checked = true;
+      }
+      if (data.rsvp.plusOnes > 0) {
+        document.getElementById('plusOne').checked = true;
+      } else {
+        document.getElementById('justMe').checked = true;
+      }
+    } else {
+      isEditMode = false;
+      existingRsvpId = null;
+      rsvpTitle.textContent = 'RSVP';
+      rsvpBtn.textContent = 'Submit RSVP';
+    }
+  } catch (error) {
+    // If prefilled phone check fails, show the normal phone form
+  }
+}
+
+loadParty().then(success => {
+  if (success) handlePrefilledPhone();
+});
