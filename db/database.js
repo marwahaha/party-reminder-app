@@ -7,6 +7,7 @@ const db = new Database(path.join(__dirname, '..', 'party.db'));
 db.exec(`
   CREATE TABLE IF NOT EXISTS parties (
     id TEXT PRIMARY KEY,
+    edit_token TEXT NOT NULL UNIQUE,
     title TEXT NOT NULL,
     description TEXT,
     location TEXT,
@@ -29,12 +30,21 @@ db.exec(`
 
 // Party functions
 const createParty = db.prepare(`
-  INSERT INTO parties (id, title, description, location, date_time)
-  VALUES (?, ?, ?, ?, ?)
+  INSERT INTO parties (id, edit_token, title, description, location, date_time)
+  VALUES (?, ?, ?, ?, ?, ?)
 `);
 
 const getPartyById = db.prepare(`
-  SELECT * FROM parties WHERE id = ?
+  SELECT id, title, description, location, date_time, created_at FROM parties WHERE id = ?
+`);
+
+const getPartyByEditToken = db.prepare(`
+  SELECT * FROM parties WHERE edit_token = ?
+`);
+
+const updateParty = db.prepare(`
+  UPDATE parties SET title = ?, description = ?, location = ?, date_time = ?
+  WHERE edit_token = ?
 `);
 
 // RSVP functions
@@ -83,6 +93,8 @@ module.exports = {
   db,
   createParty,
   getPartyById,
+  getPartyByEditToken,
+  updateParty,
   createRsvp,
   getRsvpsByPartyId,
   getRsvpsNeedingReminder2d,

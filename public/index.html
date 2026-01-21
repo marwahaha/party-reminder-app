@@ -37,10 +37,16 @@
       </form>
 
       <div id="successMessage" class="success-message" style="display: none;">
-        <strong>Party created!</strong> Share this link with your guests:
+        <strong>Party created!</strong>
+        <p style="margin: 12px 0 8px;">Share this link with your guests:</p>
         <div class="link-box">
           <input type="text" id="partyLink" readonly>
-          <button type="button" onclick="copyLink()">Copy</button>
+          <button type="button" onclick="copyLink('partyLink')">Copy</button>
+        </div>
+        <p style="margin: 16px 0 8px;">Edit link (keep this private!):</p>
+        <div class="link-box">
+          <input type="text" id="editLink" readonly>
+          <button type="button" onclick="copyLink('editLink')">Copy</button>
         </div>
       </div>
 

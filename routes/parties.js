@@ -14,7 +14,8 @@ router.post('/', (req, res) => {
     }
 
     const id = crypto.randomUUID();
-    db.createParty.run(id, title, description || '', location || '', dateTime);
+    const editToken = crypto.randomUUID();
+    db.createParty.run(id, editToken, title, description || '', location || '', dateTime);
 
     res.status(201).json({
       id,
@@ -22,7 +23,8 @@ router.post('/', (req, res) => {
       description,
       location,
       dateTime,
-      link: `/party.html?id=${id}`
+      link: `/party.html?id=${id}`,
+      editLink: `/edit.html?token=${editToken}`
     });
   } catch (error) {
     console.error('Error creating party:', error);
@@ -30,7 +32,7 @@ router.post('/', (req, res) => {
   }
 });
 
-// Get party by ID
+// Get party by ID (public - no edit token)
 router.get('/:id', (req, res) => {
   try {
     const party = db.getPartyById.get(req.params.id);
@@ -53,6 +55,68 @@ router.get('/:id', (req, res) => {
   } catch (error) {
     console.error('Error getting party:', error);
     res.status(500).json({ error: 'Failed to get party' });
+  }
+});
+
+// Get party by edit token (for editing)
+router.get('/edit/:token', (req, res) => {
+  try {
+    const party = db.getPartyByEditToken.get(req.params.token);
+
+    if (!party) {
+      return res.status(404).json({ error: 'Party not found' });
+    }
+
+    const rsvps = db.getRsvpsByPartyId.all(party.id);
+
+    res.json({
+      id: party.id,
+      title: party.title,
+      description: party.description,
+      location: party.location,
+      date_time: party.date_time,
+      created_at: party.created_at,
+      rsvps: rsvps.map(r => ({
+        id: r.id,
+        name: r.name,
+        status: r.status,
+        phone: r.phone ? '***' + r.phone.slice(-4) : null,
+        createdAt: r.created_at
+      }))
+    });
+  } catch (error) {
+    console.error('Error getting party for edit:', error);
+    res.status(500).json({ error: 'Failed to get party' });
+  }
+});
+
+// Update party by edit token
+router.put('/edit/:token', (req, res) => {
+  try {
+    const { title, description, location, dateTime } = req.body;
+
+    if (!title || !dateTime) {
+      return res.status(400).json({ error: 'Title and date/time are required' });
+    }
+
+    const party = db.getPartyByEditToken.get(req.params.token);
+    if (!party) {
+      return res.status(404).json({ error: 'Party not found' });
+    }
+
+    db.updateParty.run(title, description || '', location || '', dateTime, req.params.token);
+
+    res.json({
+      id: party.id,
+      title,
+      description,
+      location,
+      dateTime,
+      message: 'Party updated successfully'
+    });
+  } catch (error) {
+    console.error('Error updating party:', error);
+    res.status(500).json({ error: 'Failed to update party' });
   }
 });
 

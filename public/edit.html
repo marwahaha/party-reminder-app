@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Party - Party Reminder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div id="loading" class="loading">Loading party details...</div>
+
+      <div id="editContent" style="display: none;">
+        <h1>Edit Party</h1>
+        <p class="subtitle">Update your party details</p>
+
+        <form id="editPartyForm">
+          <div class="form-group">
+            <label for="title">Party Name *</label>
+            <input type="text" id="title" name="title" required>
+          </div>
+
+          <div class="form-group">
+            <label for="dateTime">Date & Time *</label>
+            <input type="datetime-local" id="dateTime" name="dateTime" required>
+          </div>
+
+          <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location">
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description"></textarea>
+          </div>
+
+          <button type="submit" id="submitBtn">Save Changes</button>
+        </form>
+
+        <div id="successMessage" class="success-message" style="display: none;">
+          Party updated successfully!
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+        <div class="guest-list" style="margin-top: 32px;">
+          <h3>RSVPs</h3>
+          <div id="guestList"></div>
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #eee;">
+          <p style="color: #666; margin-bottom: 8px;">Share link:</p>
+          <div class="link-box">
+            <input type="text" id="shareLink" readonly>
+            <button type="button" onclick="copyLink()">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorContent" class="error-message" style="display: none;">
+        Invalid edit link. Check the URL and try again.
+      </div>
+    </div>
+  </div>
+
+  <script src="js/edit.js"></script>
+</body>
+</html>
