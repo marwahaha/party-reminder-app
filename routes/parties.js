@@ -32,33 +32,6 @@ router.post('/', (req, res) => {
   }
 });
 
-// Get party by ID (public - no edit token)
-router.get('/:id', (req, res) => {
-  try {
-    const party = db.getPartyById.get(req.params.id);
-
-    if (!party) {
-      return res.status(404).json({ error: 'Party not found' });
-    }
-
-    const rsvps = db.getRsvpsByPartyId.all(req.params.id);
-
-    res.json({
-      ...party,
-      rsvps: rsvps.map(r => ({
-        id: r.id,
-        name: r.name,
-        status: r.status,
-        plusOnes: r.plus_ones || 0,
-        createdAt: r.created_at
-      }))
-    });
-  } catch (error) {
-    console.error('Error getting party:', error);
-    res.status(500).json({ error: 'Failed to get party' });
-  }
-});
-
 // Get party by edit token (for editing)
 router.get('/edit/:token', (req, res) => {
   try {
@@ -140,6 +113,33 @@ router.delete('/edit/:token/rsvp/:rsvpId', (req, res) => {
   } catch (error) {
     console.error('Error deleting RSVP:', error);
     res.status(500).json({ error: 'Failed to delete RSVP' });
+  }
+});
+
+// Get party by ID (public - no edit token) - must be last due to :id wildcard
+router.get('/:id', (req, res) => {
+  try {
+    const party = db.getPartyById.get(req.params.id);
+
+    if (!party) {
+      return res.status(404).json({ error: 'Party not found' });
+    }
+
+    const rsvps = db.getRsvpsByPartyId.all(req.params.id);
+
+    res.json({
+      ...party,
+      rsvps: rsvps.map(r => ({
+        id: r.id,
+        name: r.name,
+        status: r.status,
+        plusOnes: r.plus_ones || 0,
+        createdAt: r.created_at
+      }))
+    });
+  } catch (error) {
+    console.error('Error getting party:', error);
+    res.status(500).json({ error: 'Failed to get party' });
   }
 });
 
