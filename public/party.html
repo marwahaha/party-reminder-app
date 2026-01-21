@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Party Details - Party Reminder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div id="loading" class="loading">Loading party details...</div>
+
+      <div id="partyContent" style="display: none;">
+        <div class="party-header">
+          <h1 id="partyTitle" class="party-title"></h1>
+        </div>
+
+        <div class="party-detail">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span id="partyDateTime"></span>
+        </div>
+
+        <div class="party-detail">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="partyLocation"></span>
+        </div>
+
+        <p id="partyDescription" class="party-description"></p>
+
+        <div class="rsvp-section">
+          <h2>RSVP</h2>
+
+          <form id="rsvpForm">
+            <div class="form-group">
+              <label for="name">Your Name *</label>
+              <input type="text" id="name" name="name" required placeholder="Enter your name">
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number (for reminders)</label>
+              <input type="tel" id="phone" name="phone" placeholder="+1 555 123 4567">
+              <p class="phone-note">We'll text you a confirmation and reminders before the party</p>
+            </div>
+
+            <div class="form-group">
+              <label>Are you going? *</label>
+              <div class="rsvp-options">
+                <div class="rsvp-option">
+                  <input type="radio" id="going" name="status" value="going" required>
+                  <label for="going">Going!</label>
+                </div>
+                <div class="rsvp-option">
+                  <input type="radio" id="notGoing" name="status" value="not_going">
+                  <label for="notGoing">Can't make it</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="rsvpBtn">Submit RSVP</button>
+          </form>
+
+          <div id="rsvpSuccess" class="success-message" style="display: none;"></div>
+          <div id="rsvpError" class="error-message" style="display: none;"></div>
+        </div>
+
+        <div class="guest-list">
+          <h3>Guest List</h3>
+          <div id="guestList"></div>
+        </div>
+      </div>
+
+      <div id="errorContent" class="error-message" style="display: none;">
+        Party not found. Check the link and try again.
+      </div>
+    </div>
+  </div>
+
+  <script src="js/party.js"></script>
+</body>
+</html>
