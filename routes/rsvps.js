@@ -8,7 +8,7 @@ const router = express.Router();
 router.post('/:partyId/rsvp', async (req, res) => {
   try {
     const { partyId } = req.params;
-    const { name, phone, status } = req.body;
+    const { name, phone, status, plusOnes } = req.body;
 
     if (!name || !status) {
       return res.status(400).json({ error: 'Name and status are required' });
@@ -18,6 +18,8 @@ router.post('/:partyId/rsvp', async (req, res) => {
       return res.status(400).json({ error: 'Status must be "going" or "not_going"' });
     }
 
+    const plusOnesCount = Math.max(0, Math.min(10, parseInt(plusOnes) || 0));
+
     // Check party exists
     const party = db.getPartyById.get(partyId);
     if (!party) {
@@ -25,7 +27,7 @@ router.post('/:partyId/rsvp', async (req, res) => {
     }
 
     // Create RSVP
-    const result = db.createRsvp.run(partyId, name, phone || null, status);
+    const result = db.createRsvp.run(partyId, name, phone || null, status, plusOnesCount);
 
     // Send confirmation SMS if phone provided and going
     if (phone && status === 'going') {
@@ -37,6 +39,7 @@ router.post('/:partyId/rsvp', async (req, res) => {
       partyId,
       name,
       status,
+      plusOnes: plusOnesCount,
       message: phone && status === 'going'
         ? 'RSVP confirmed! Check your phone for a confirmation text.'
         : 'RSVP confirmed!'

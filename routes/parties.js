@@ -49,6 +49,7 @@ router.get('/:id', (req, res) => {
         id: r.id,
         name: r.name,
         status: r.status,
+        plusOnes: r.plus_ones || 0,
         createdAt: r.created_at
       }))
     });
@@ -80,6 +81,7 @@ router.get('/edit/:token', (req, res) => {
         id: r.id,
         name: r.name,
         status: r.status,
+        plusOnes: r.plus_ones || 0,
         phone: r.phone ? '***' + r.phone.slice(-4) : null,
         createdAt: r.created_at
       }))

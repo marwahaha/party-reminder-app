@@ -21,6 +21,7 @@ db.exec(`
     name TEXT NOT NULL,
     phone TEXT,
     status TEXT NOT NULL CHECK (status IN ('going', 'not_going')),
+    plus_ones INTEGER DEFAULT 0,
     reminder_2d INTEGER DEFAULT 0,
     reminder_2h INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now')),
@@ -49,8 +50,8 @@ const updateParty = db.prepare(`
 
 // RSVP functions
 const createRsvp = db.prepare(`
-  INSERT INTO rsvps (party_id, name, phone, status)
-  VALUES (?, ?, ?, ?)
+  INSERT INTO rsvps (party_id, name, phone, status, plus_ones)
+  VALUES (?, ?, ?, ?, ?)
 `);
 
 const getRsvpsByPartyId = db.prepare(`

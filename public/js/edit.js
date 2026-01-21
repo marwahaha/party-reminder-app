@@ -62,21 +62,27 @@ function renderGuestList(rsvps) {
     return;
   }
 
-  const goingCount = rsvps.filter(r => r.status === 'going').length;
-  const html = rsvps.map(rsvp => `
-    <div class="guest-item">
-      <div>
-        <span class="guest-name">${escapeHtml(rsvp.name)}</span>
-        ${rsvp.phone ? `<span style="color: #999; font-size: 14px;"> (${rsvp.phone})</span>` : ''}
+  const goingRsvps = rsvps.filter(r => r.status === 'going');
+  const totalGoing = goingRsvps.reduce((sum, r) => sum + 1 + (r.plusOnes || 0), 0);
+  const notGoingCount = rsvps.length - goingRsvps.length;
+
+  const html = rsvps.map(rsvp => {
+    const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
+    return `
+      <div class="guest-item">
+        <div>
+          <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
+          ${rsvp.phone ? `<span style="color: #999; font-size: 14px;"> (${rsvp.phone})</span>` : ''}
+        </div>
+        <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
+          ${rsvp.status === 'going' ? 'Going' : 'Not going'}
+        </span>
       </div>
-      <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
-        ${rsvp.status === 'going' ? 'Going' : 'Not going'}
-      </span>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 
   guestList.innerHTML = `
-    <p style="color: #666; margin-bottom: 12px;">${goingCount} going, ${rsvps.length - goingCount} not going</p>
+    <p style="color: #666; margin-bottom: 12px;">${totalGoing} attending, ${notGoingCount} not going</p>
     ${html}
   `;
 }

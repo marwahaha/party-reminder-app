@@ -12,10 +12,21 @@ const rsvpForm = document.getElementById('rsvpForm');
 const rsvpBtn = document.getElementById('rsvpBtn');
 const rsvpSuccess = document.getElementById('rsvpSuccess');
 const rsvpError = document.getElementById('rsvpError');
+const plusOnesGroup = document.getElementById('plusOnesGroup');
 
 // Get party ID from URL
 const urlParams = new URLSearchParams(window.location.search);
 const partyId = urlParams.get('id');
+
+// Show/hide plus ones based on status
+document.querySelectorAll('input[name="status"]').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    plusOnesGroup.style.display = e.target.value === 'going' ? 'block' : 'none';
+    if (e.target.value !== 'going') {
+      document.getElementById('plusOnes').value = '0';
+    }
+  });
+});
 
 function formatDateTime(isoString) {
   const date = new Date(isoString);
@@ -76,18 +87,23 @@ function renderGuestList(rsvps) {
     return;
   }
 
-  const goingCount = rsvps.filter(r => r.status === 'going').length;
-  const html = rsvps.map(rsvp => `
-    <div class="guest-item">
-      <span class="guest-name">${escapeHtml(rsvp.name)}</span>
-      <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
-        ${rsvp.status === 'going' ? 'Going' : 'Not going'}
-      </span>
-    </div>
-  `).join('');
+  const goingRsvps = rsvps.filter(r => r.status === 'going');
+  const totalGoing = goingRsvps.reduce((sum, r) => sum + 1 + (r.plusOnes || 0), 0);
+
+  const html = rsvps.map(rsvp => {
+    const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
+    return `
+      <div class="guest-item">
+        <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
+        <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
+          ${rsvp.status === 'going' ? 'Going' : 'Not going'}
+        </span>
+      </div>
+    `;
+  }).join('');
 
   guestList.innerHTML = `
-    <p style="color: #666; margin-bottom: 12px;">${goingCount} going</p>
+    <p style="color: #666; margin-bottom: 12px;">${totalGoing} attending</p>
     ${html}
   `;
 }
@@ -111,10 +127,12 @@ rsvpForm.addEventListener('submit', async (e) => {
   rsvpSuccess.style.display = 'none';
   rsvpError.style.display = 'none';
 
+  const status = document.querySelector('input[name="status"]:checked').value;
   const formData = {
     name: document.getElementById('name').value,
     phone: document.getElementById('phone').value,
-    status: document.querySelector('input[name="status"]:checked').value
+    status: status,
+    plusOnes: status === 'going' ? parseInt(document.getElementById('plusOnes').value) : 0
   };
 
   try {
@@ -135,6 +153,7 @@ rsvpForm.addEventListener('submit', async (e) => {
     rsvpSuccess.textContent = data.message;
     rsvpSuccess.style.display = 'block';
     rsvpForm.reset();
+    plusOnesGroup.style.display = 'none';
 
     // Reload party to update guest list
     loadParty();
