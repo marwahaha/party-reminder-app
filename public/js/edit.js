@@ -63,12 +63,15 @@ function renderGuestList(rsvps) {
   }
 
   const goingRsvps = rsvps.filter(r => r.status === 'going');
+  const maybeRsvps = rsvps.filter(r => r.status === 'maybe');
+  const notGoingRsvps = rsvps.filter(r => r.status === 'not_going');
   const totalGoing = goingRsvps.reduce((sum, r) => sum + 1 + (r.plusOnes || 0), 0);
-  const notGoingCount = rsvps.length - goingRsvps.length;
 
   const html = rsvps.map(rsvp => {
     const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
     const messageHtml = rsvp.message ? `<div class="guest-message">"${escapeHtml(rsvp.message)}"</div>` : '';
+    const statusClass = rsvp.status === 'going' ? 'going' : (rsvp.status === 'maybe' ? 'maybe' : 'not-going');
+    const statusText = rsvp.status === 'going' ? 'Going' : (rsvp.status === 'maybe' ? 'Maybe' : 'Not going');
     return `
       <div class="guest-item">
         <div class="guest-info">
@@ -77,8 +80,8 @@ function renderGuestList(rsvps) {
           ${messageHtml}
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
-            ${rsvp.status === 'going' ? 'Going' : 'Not going'}
+          <span class="guest-status ${statusClass}">
+            ${statusText}
           </span>
           <button type="button" onclick="deleteRsvp(${rsvp.id})" class="delete-btn" title="Delete RSVP">x</button>
         </div>
@@ -87,7 +90,7 @@ function renderGuestList(rsvps) {
   }).join('');
 
   guestList.innerHTML = `
-    <p style="color: #666; margin-bottom: 12px;">${totalGoing} attending, ${notGoingCount} not going</p>
+    <p style="color: #666; margin-bottom: 12px;">${totalGoing} going, ${maybeRsvps.length} maybe, ${notGoingRsvps.length} not going</p>
     ${html}
   `;
 }

@@ -20,22 +20,24 @@ db.exec(`
     party_id TEXT NOT NULL,
     name TEXT NOT NULL,
     phone TEXT,
-    status TEXT NOT NULL CHECK (status IN ('going', 'not_going')),
+    status TEXT NOT NULL CHECK (status IN ('going', 'maybe', 'not_going')),
     plus_ones INTEGER DEFAULT 0,
     message TEXT,
-    reminder_2d INTEGER DEFAULT 0,
+    reminder_1w INTEGER DEFAULT 0,
     reminder_2h INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now')),
     FOREIGN KEY (party_id) REFERENCES parties(id)
   );
 `);
 
-// Migration: Add message column if it doesn't exist
+// Migrations
 try {
   db.exec(`ALTER TABLE rsvps ADD COLUMN message TEXT`);
-} catch (e) {
-  // Column already exists
-}
+} catch (e) {}
+
+try {
+  db.exec(`ALTER TABLE rsvps ADD COLUMN reminder_1w INTEGER DEFAULT 0`);
+} catch (e) {}
 
 // Party functions
 const createParty = db.prepare(`
@@ -74,18 +76,20 @@ const updateRsvp = db.prepare(`
   UPDATE rsvps SET name = ?, status = ?, plus_ones = ?, message = ? WHERE id = ?
 `);
 
-const getRsvpsNeedingReminder2d = db.prepare(`
+// 1 week reminder for "maybe" RSVPs
+const getRsvpsNeedingReminder1w = db.prepare(`
   SELECT r.*, p.title, p.date_time, p.location
   FROM rsvps r
   JOIN parties p ON r.party_id = p.id
   WHERE r.phone IS NOT NULL
     AND r.phone != ''
-    AND r.status = 'going'
-    AND r.reminder_2d = 0
+    AND r.status = 'maybe'
+    AND r.reminder_1w = 0
     AND datetime(p.date_time) > datetime('now')
-    AND datetime(p.date_time) <= datetime('now', '+2 days', '+15 minutes')
+    AND datetime(p.date_time) <= datetime('now', '+7 days', '+15 minutes')
 `);
 
+// 2 hour reminder for "going" RSVPs
 const getRsvpsNeedingReminder2h = db.prepare(`
   SELECT r.*, p.title, p.date_time, p.location
   FROM rsvps r
@@ -98,8 +102,8 @@ const getRsvpsNeedingReminder2h = db.prepare(`
     AND datetime(p.date_time) <= datetime('now', '+2 hours', '+15 minutes')
 `);
 
-const markReminder2dSent = db.prepare(`
-  UPDATE rsvps SET reminder_2d = 1 WHERE id = ?
+const markReminder1wSent = db.prepare(`
+  UPDATE rsvps SET reminder_1w = 1 WHERE id = ?
 `);
 
 const markReminder2hSent = db.prepare(`
@@ -121,8 +125,8 @@ module.exports = {
   getRsvpByPhone,
   updateRsvp,
   deleteRsvp,
-  getRsvpsNeedingReminder2d,
+  getRsvpsNeedingReminder1w,
   getRsvpsNeedingReminder2h,
-  markReminder2dSent,
+  markReminder1wSent,
   markReminder2hSent
 };

@@ -245,6 +245,11 @@ button:disabled {
   color: #2e7d32;
 }
 
+.guest-status.maybe {
+  background: #fff8e1;
+  color: #f57c00;
+}
+
 .guest-status.not-going {
   background: #ffebee;
   color: #c62828;

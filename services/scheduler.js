@@ -13,23 +13,23 @@ function startScheduler() {
 }
 
 async function processReminders() {
-  // Process 2-day reminders
-  const reminders2d = db.getRsvpsNeedingReminder2d.all();
-  console.log(`Found ${reminders2d.length} guests needing 2-day reminder`);
+  // Process 1-week reminders for "maybe" RSVPs
+  const reminders1w = db.getRsvpsNeedingReminder1w.all();
+  console.log(`Found ${reminders1w.length} maybe guests needing 1-week reminder`);
 
-  for (const rsvp of reminders2d) {
+  for (const rsvp of reminders1w) {
     try {
-      await sms.sendReminder2Days(rsvp.phone, rsvp.title, rsvp.date_time, rsvp.location);
-      db.markReminder2dSent.run(rsvp.id);
-      console.log(`2-day reminder sent to ${rsvp.name}`);
+      await sms.sendReminder1Week(rsvp.phone, rsvp.title, rsvp.date_time, rsvp.location);
+      db.markReminder1wSent.run(rsvp.id);
+      console.log(`1-week reminder sent to ${rsvp.name}`);
     } catch (error) {
-      console.error(`Failed to send 2-day reminder to ${rsvp.name}: ${error.message}`);
+      console.error(`Failed to send 1-week reminder to ${rsvp.name}: ${error.message}`);
     }
   }
 
-  // Process 2-hour reminders
+  // Process 2-hour reminders for "going" RSVPs
   const reminders2h = db.getRsvpsNeedingReminder2h.all();
-  console.log(`Found ${reminders2h.length} guests needing 2-hour reminder`);
+  console.log(`Found ${reminders2h.length} going guests needing 2-hour reminder`);
 
   for (const rsvp of reminders2h) {
     try {

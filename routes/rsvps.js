@@ -51,7 +51,7 @@ router.post('/:partyId/rsvp', async (req, res) => {
       return res.status(400).json({ error: 'Name, phone, and status are required' });
     }
 
-    if (!['going', 'not_going'].includes(status)) {
+    if (!['going', 'maybe', 'not_going'].includes(status)) {
       return res.status(400).json({ error: 'Status must be "going" or "not_going"' });
     }
 
@@ -101,7 +101,7 @@ router.put('/:partyId/rsvp/:rsvpId', async (req, res) => {
       return res.status(400).json({ error: 'Name and status are required' });
     }
 
-    if (!['going', 'not_going'].includes(status)) {
+    if (!['going', 'maybe', 'not_going'].includes(status)) {
       return res.status(400).json({ error: 'Status must be "going" or "not_going"' });
     }
 

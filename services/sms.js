@@ -58,9 +58,9 @@ async function sendConfirmation(phone, partyTitle, partyDateTime, partyLocation)
   return sendSms(phone, message);
 }
 
-async function sendReminder2Days(phone, partyTitle, partyDateTime, partyLocation) {
+async function sendReminder1Week(phone, partyTitle, partyDateTime, partyLocation) {
   const dateStr = formatDateTime(partyDateTime);
-  const message = `Reminder: "${partyTitle}" is in 2 days! ${dateStr} at ${partyLocation}. See you there!`;
+  const message = `Reminder: "${partyTitle}" is coming up in 1 week! ${dateStr} at ${partyLocation}. Have you decided if you're going?`;
   return sendSms(phone, message);
 }
 
@@ -73,6 +73,6 @@ module.exports = {
   initTwilio,
   sendSms,
   sendConfirmation,
-  sendReminder2Days,
+  sendReminder1Week,
   sendReminder2Hours
 };

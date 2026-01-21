@@ -110,14 +110,16 @@ function renderGuestList(rsvps) {
   const html = rsvps.map(rsvp => {
     const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
     const messageHtml = rsvp.message ? `<div class="guest-message">"${escapeHtml(rsvp.message)}"</div>` : '';
+    const statusClass = rsvp.status === 'going' ? 'going' : (rsvp.status === 'maybe' ? 'maybe' : 'not-going');
+    const statusText = rsvp.status === 'going' ? 'Going' : (rsvp.status === 'maybe' ? 'Maybe' : 'Not going');
     return `
       <div class="guest-item">
         <div class="guest-info">
           <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
           ${messageHtml}
         </div>
-        <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
-          ${rsvp.status === 'going' ? 'Going' : 'Not going'}
+        <span class="guest-status ${statusClass}">
+          ${statusText}
         </span>
       </div>
     `;
@@ -187,6 +189,8 @@ phoneForm.addEventListener('submit', async (e) => {
       document.getElementById('message').value = data.rsvp.message || '';
       if (data.rsvp.status === 'going') {
         document.getElementById('going').checked = true;
+      } else if (data.rsvp.status === 'maybe') {
+        document.getElementById('maybe').checked = true;
       } else {
         document.getElementById('notGoing').checked = true;
       }
@@ -294,6 +298,8 @@ async function handlePrefilledPhone() {
       document.getElementById('message').value = data.rsvp.message || '';
       if (data.rsvp.status === 'going') {
         document.getElementById('going').checked = true;
+      } else if (data.rsvp.status === 'maybe') {
+        document.getElementById('maybe').checked = true;
       } else {
         document.getElementById('notGoing').checked = true;
       }
