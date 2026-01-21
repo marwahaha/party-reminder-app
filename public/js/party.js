@@ -22,6 +22,26 @@ let currentPhone = null;
 let existingRsvpId = null;
 let isEditMode = false;
 
+function normalizePhone(phone) {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 10) {
+    return '+1' + digits;
+  } else if (digits.length === 11 && digits[0] === '1') {
+    return '+' + digits;
+  }
+  return null;
+}
+
+function formatPhoneDisplay(phone) {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 10) {
+    return `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`;
+  } else if (digits.length === 11 && digits[0] === '1') {
+    return `(${digits.slice(1,4)}) ${digits.slice(4,7)}-${digits.slice(7)}`;
+  }
+  return phone;
+}
+
 function formatDateTime(isoString) {
   const date = new Date(isoString);
   return date.toLocaleString('en-US', {
@@ -118,11 +138,19 @@ phoneForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const phoneBtn = document.getElementById('phoneBtn');
-  phoneBtn.disabled = true;
-  phoneBtn.textContent = 'Checking...';
   rsvpError.style.display = 'none';
 
-  currentPhone = document.getElementById('phone').value;
+  const rawPhone = document.getElementById('phone').value;
+  currentPhone = normalizePhone(rawPhone);
+
+  if (!currentPhone) {
+    rsvpError.textContent = 'Please enter a valid 10-digit US phone number';
+    rsvpError.style.display = 'block';
+    return;
+  }
+
+  phoneBtn.disabled = true;
+  phoneBtn.textContent = 'Checking...';
 
   try {
     const response = await fetch(`/api/parties/${partyId}/rsvp/check?phone=${encodeURIComponent(currentPhone)}`);
@@ -139,7 +167,7 @@ phoneForm.addEventListener('submit', async (e) => {
       // Edit mode
       isEditMode = true;
       existingRsvpId = data.rsvp.id;
-      rsvpTitle.textContent = 'Edit RSVP';
+      rsvpTitle.textContent = 'Plans changed?';
       rsvpBtn.textContent = 'Update RSVP';
 
       // Fill in existing data
