@@ -63,15 +63,17 @@
             </div>
 
             <div class="form-group" id="plusOnesGroup" style="display: none;">
-              <label for="plusOnes">Bringing anyone? (+1s)</label>
-              <select id="plusOnes" name="plusOnes">
-                <option value="0">Just me</option>
-                <option value="1">+1</option>
-                <option value="2">+2</option>
-                <option value="3">+3</option>
-                <option value="4">+4</option>
-                <option value="5">+5</option>
-              </select>
+              <label>Bringing anyone?</label>
+              <div class="rsvp-options">
+                <div class="rsvp-option">
+                  <input type="radio" id="justMe" name="plusOnes" value="0" checked>
+                  <label for="justMe">Just me</label>
+                </div>
+                <div class="rsvp-option">
+                  <input type="radio" id="plusOne" name="plusOnes" value="1">
+                  <label for="plusOne">+1</label>
+                </div>
+              </div>
             </div>
 
             <button type="submit" id="rsvpBtn">Submit RSVP</button>

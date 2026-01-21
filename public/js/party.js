@@ -23,7 +23,7 @@ document.querySelectorAll('input[name="status"]').forEach(radio => {
   radio.addEventListener('change', (e) => {
     plusOnesGroup.style.display = e.target.value === 'going' ? 'block' : 'none';
     if (e.target.value !== 'going') {
-      document.getElementById('plusOnes').value = '0';
+      document.getElementById('justMe').checked = true;
     }
   });
 });
@@ -128,11 +128,12 @@ rsvpForm.addEventListener('submit', async (e) => {
   rsvpError.style.display = 'none';
 
   const status = document.querySelector('input[name="status"]:checked').value;
+  const plusOnesRadio = document.querySelector('input[name="plusOnes"]:checked');
   const formData = {
     name: document.getElementById('name').value,
     phone: document.getElementById('phone').value,
     status: status,
-    plusOnes: status === 'going' ? parseInt(document.getElementById('plusOnes').value) : 0
+    plusOnes: status === 'going' && plusOnesRadio ? parseInt(plusOnesRadio.value) : 0
   };
 
   try {
@@ -154,6 +155,7 @@ rsvpForm.addEventListener('submit', async (e) => {
     rsvpSuccess.style.display = 'block';
     rsvpForm.reset();
     plusOnesGroup.style.display = 'none';
+    document.getElementById('justMe').checked = true;
 
     // Reload party to update guest list
     loadParty();
