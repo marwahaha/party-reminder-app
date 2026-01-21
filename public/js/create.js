@@ -5,11 +5,20 @@ const errorMessage = document.getElementById('errorMessage');
 const partyLinkInput = document.getElementById('partyLink');
 const editLinkInput = document.getElementById('editLink');
 
-// Set minimum date to now
+// Set default date to today at 7pm
 const dateTimeInput = document.getElementById('dateTime');
+const today = new Date();
+today.setHours(19, 0, 0, 0);
+const localDateTime = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+dateTimeInput.value = localDateTime;
+
+// Set minimum date to now
 const now = new Date();
 now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
 dateTimeInput.min = now.toISOString().slice(0, 16);
+
+// Set default location
+document.getElementById('location').value = 'my place';
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
