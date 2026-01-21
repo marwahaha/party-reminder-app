@@ -12,21 +12,11 @@ const rsvpForm = document.getElementById('rsvpForm');
 const rsvpBtn = document.getElementById('rsvpBtn');
 const rsvpSuccess = document.getElementById('rsvpSuccess');
 const rsvpError = document.getElementById('rsvpError');
-const plusOnesGroup = document.getElementById('plusOnesGroup');
 
 // Get party ID from URL
 const urlParams = new URLSearchParams(window.location.search);
 const partyId = urlParams.get('id');
 
-// Show/hide plus ones based on status
-document.querySelectorAll('input[name="status"]').forEach(radio => {
-  radio.addEventListener('change', (e) => {
-    plusOnesGroup.style.display = e.target.value === 'going' ? 'block' : 'none';
-    if (e.target.value !== 'going') {
-      document.getElementById('justMe').checked = true;
-    }
-  });
-});
 
 function formatDateTime(isoString) {
   const date = new Date(isoString);
