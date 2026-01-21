@@ -21,6 +21,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/parties', partiesRouter);
 app.use('/api/parties', rsvpsRouter);
 
+// Error handler
+app.use((err, req, res, next) => {
+  console.error('Error:', err.message);
+  res.status(500).json({ error: err.message });
+});
+
 // Initialize services
 sms.initTwilio();
 scheduler.startScheduler();
