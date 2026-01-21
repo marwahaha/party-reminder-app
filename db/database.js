@@ -39,6 +39,36 @@ try {
   db.exec(`ALTER TABLE rsvps ADD COLUMN reminder_1w INTEGER DEFAULT 0`);
 } catch (e) {}
 
+// Migration: Update CHECK constraint to allow 'maybe' status
+// SQLite doesn't support altering constraints, so we recreate the table
+try {
+  const tableInfo = db.prepare(`SELECT sql FROM sqlite_master WHERE type='table' AND name='rsvps'`).get();
+  if (tableInfo && tableInfo.sql && !tableInfo.sql.includes("'maybe'")) {
+    db.exec(`
+      CREATE TABLE rsvps_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        party_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        phone TEXT,
+        status TEXT NOT NULL CHECK (status IN ('going', 'maybe', 'not_going')),
+        plus_ones INTEGER DEFAULT 0,
+        message TEXT,
+        reminder_1w INTEGER DEFAULT 0,
+        reminder_2h INTEGER DEFAULT 0,
+        created_at TEXT DEFAULT (datetime('now')),
+        FOREIGN KEY (party_id) REFERENCES parties(id)
+      );
+      INSERT INTO rsvps_new SELECT id, party_id, name, phone, status, plus_ones, message,
+        COALESCE(reminder_1w, reminder_2d, 0), reminder_2h, created_at FROM rsvps;
+      DROP TABLE rsvps;
+      ALTER TABLE rsvps_new RENAME TO rsvps;
+    `);
+    console.log('Migrated rsvps table to support maybe status');
+  }
+} catch (e) {
+  console.log('Migration note:', e.message);
+}
+
 // Party functions
 const createParty = db.prepare(`
   INSERT INTO parties (id, edit_token, title, description, location, date_time)

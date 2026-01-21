@@ -52,7 +52,7 @@ router.post('/:partyId/rsvp', async (req, res) => {
     }
 
     if (!['going', 'maybe', 'not_going'].includes(status)) {
-      return res.status(400).json({ error: 'Status must be "going" or "not_going"' });
+      return res.status(400).json({ error: 'Status must be "going", "maybe", or "not_going"' });
     }
 
     const plusOnesCount = Math.max(0, Math.min(10, parseInt(plusOnes) || 0));
@@ -102,7 +102,7 @@ router.put('/:partyId/rsvp/:rsvpId', async (req, res) => {
     }
 
     if (!['going', 'maybe', 'not_going'].includes(status)) {
-      return res.status(400).json({ error: 'Status must be "going" or "not_going"' });
+      return res.status(400).json({ error: 'Status must be "going", "maybe", or "not_going"' });
     }
 
     const plusOnesCount = Math.max(0, Math.min(10, parseInt(plusOnes) || 0));
