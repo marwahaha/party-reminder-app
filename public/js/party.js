@@ -163,6 +163,11 @@ phoneForm.addEventListener('submit', async (e) => {
       throw new Error(data.error || 'Failed to check phone');
     }
 
+    // Update URL with phone number
+    const newUrl = new URL(window.location);
+    newUrl.searchParams.set('phone', currentPhone);
+    history.replaceState(null, '', newUrl);
+
     phoneForm.style.display = 'none';
     rsvpForm.style.display = 'block';
 
