@@ -62,12 +62,15 @@ function renderGuestList(rsvps) {
     return;
   }
 
+  const statusOrder = { going: 0, maybe: 1, not_going: 2 };
+  const sortedRsvps = [...rsvps].sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
+
   const goingRsvps = rsvps.filter(r => r.status === 'going');
   const maybeRsvps = rsvps.filter(r => r.status === 'maybe');
   const notGoingRsvps = rsvps.filter(r => r.status === 'not_going');
   const totalGoing = goingRsvps.reduce((sum, r) => sum + 1 + (r.plusOnes || 0), 0);
 
-  const html = rsvps.map(rsvp => {
+  const html = sortedRsvps.map(rsvp => {
     const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
     const messageHtml = rsvp.message ? `<div class="guest-message">"${escapeHtml(rsvp.message)}"</div>` : '';
     const statusClass = rsvp.status === 'going' ? 'going' : (rsvp.status === 'maybe' ? 'maybe' : 'not-going');
