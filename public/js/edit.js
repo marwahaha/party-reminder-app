@@ -68,11 +68,13 @@ function renderGuestList(rsvps) {
 
   const html = rsvps.map(rsvp => {
     const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
+    const messageHtml = rsvp.message ? `<div class="guest-message">"${escapeHtml(rsvp.message)}"</div>` : '';
     return `
       <div class="guest-item">
-        <div>
+        <div class="guest-info">
           <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
           ${rsvp.phone ? `<span style="color: #999; font-size: 14px;"> (${rsvp.phone})</span>` : ''}
+          ${messageHtml}
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
           <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
