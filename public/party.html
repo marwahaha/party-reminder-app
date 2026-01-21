@@ -34,18 +34,23 @@
         <p id="partyDescription" class="party-description"></p>
 
         <div class="rsvp-section">
-          <h2>RSVP</h2>
+          <h2 id="rsvpTitle">RSVP</h2>
 
-          <form id="rsvpForm">
+          <!-- Step 1: Phone number -->
+          <form id="phoneForm">
+            <div class="form-group">
+              <label for="phone">Your Phone Number</label>
+              <input type="tel" id="phone" name="phone" required placeholder="+1 555 123 4567">
+              <p class="phone-note">We'll text you reminders before the party</p>
+            </div>
+            <button type="submit" id="phoneBtn">Continue</button>
+          </form>
+
+          <!-- Step 2: RSVP details (hidden initially) -->
+          <form id="rsvpForm" style="display: none;">
             <div class="form-group">
               <label for="name">Your Name *</label>
               <input type="text" id="name" name="name" required placeholder="Enter your name">
-            </div>
-
-            <div class="form-group">
-              <label for="phone">Phone Number (for reminders)</label>
-              <input type="tel" id="phone" name="phone" placeholder="+1 555 123 4567">
-              <p class="phone-note">We'll text you a confirmation and reminders before the party</p>
             </div>
 
             <div class="form-group">
@@ -62,7 +67,7 @@
               </div>
             </div>
 
-            <div class="form-group" id="plusOnesGroup">
+            <div class="form-group">
               <label>Bringing anyone?</label>
               <div class="rsvp-options">
                 <div class="rsvp-option">

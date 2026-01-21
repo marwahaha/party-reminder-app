@@ -58,6 +58,14 @@ const getRsvpsByPartyId = db.prepare(`
   SELECT * FROM rsvps WHERE party_id = ?
 `);
 
+const getRsvpByPhone = db.prepare(`
+  SELECT * FROM rsvps WHERE party_id = ? AND phone = ?
+`);
+
+const updateRsvp = db.prepare(`
+  UPDATE rsvps SET name = ?, status = ?, plus_ones = ? WHERE id = ?
+`);
+
 const getRsvpsNeedingReminder2d = db.prepare(`
   SELECT r.*, p.title, p.date_time, p.location
   FROM rsvps r
@@ -102,6 +110,8 @@ module.exports = {
   updateParty,
   createRsvp,
   getRsvpsByPartyId,
+  getRsvpByPhone,
+  updateRsvp,
   deleteRsvp,
   getRsvpsNeedingReminder2d,
   getRsvpsNeedingReminder2h,

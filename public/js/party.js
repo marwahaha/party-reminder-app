@@ -8,15 +8,19 @@ const partyLocation = document.getElementById('partyLocation');
 const partyDescription = document.getElementById('partyDescription');
 const guestList = document.getElementById('guestList');
 
+const phoneForm = document.getElementById('phoneForm');
 const rsvpForm = document.getElementById('rsvpForm');
+const rsvpTitle = document.getElementById('rsvpTitle');
 const rsvpBtn = document.getElementById('rsvpBtn');
 const rsvpSuccess = document.getElementById('rsvpSuccess');
 const rsvpError = document.getElementById('rsvpError');
 
-// Get party ID from URL
 const urlParams = new URLSearchParams(window.location.search);
 const partyId = urlParams.get('id');
 
+let currentPhone = null;
+let existingRsvpId = null;
+let isEditMode = false;
 
 function formatDateTime(isoString) {
   const date = new Date(isoString);
@@ -109,11 +113,69 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// Step 1: Phone number submission
+phoneForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const phoneBtn = document.getElementById('phoneBtn');
+  phoneBtn.disabled = true;
+  phoneBtn.textContent = 'Checking...';
+  rsvpError.style.display = 'none';
+
+  currentPhone = document.getElementById('phone').value;
+
+  try {
+    const response = await fetch(`/api/parties/${partyId}/rsvp/check?phone=${encodeURIComponent(currentPhone)}`);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to check phone');
+    }
+
+    phoneForm.style.display = 'none';
+    rsvpForm.style.display = 'block';
+
+    if (data.exists) {
+      // Edit mode
+      isEditMode = true;
+      existingRsvpId = data.rsvp.id;
+      rsvpTitle.textContent = 'Edit RSVP';
+      rsvpBtn.textContent = 'Update RSVP';
+
+      // Fill in existing data
+      document.getElementById('name').value = data.rsvp.name;
+      if (data.rsvp.status === 'going') {
+        document.getElementById('going').checked = true;
+      } else {
+        document.getElementById('notGoing').checked = true;
+      }
+      if (data.rsvp.plusOnes > 0) {
+        document.getElementById('plusOne').checked = true;
+      } else {
+        document.getElementById('justMe').checked = true;
+      }
+    } else {
+      // New RSVP mode
+      isEditMode = false;
+      existingRsvpId = null;
+      rsvpTitle.textContent = 'RSVP';
+      rsvpBtn.textContent = 'Submit RSVP';
+    }
+
+  } catch (error) {
+    rsvpError.textContent = error.message;
+    rsvpError.style.display = 'block';
+    phoneBtn.disabled = false;
+    phoneBtn.textContent = 'Continue';
+  }
+});
+
+// Step 2: RSVP submission
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   rsvpBtn.disabled = true;
-  rsvpBtn.textContent = 'Submitting...';
+  rsvpBtn.textContent = isEditMode ? 'Updating...' : 'Submitting...';
   rsvpSuccess.style.display = 'none';
   rsvpError.style.display = 'none';
 
@@ -121,19 +183,26 @@ rsvpForm.addEventListener('submit', async (e) => {
   const plusOnesRadio = document.querySelector('input[name="plusOnes"]:checked');
   const formData = {
     name: document.getElementById('name').value,
-    phone: document.getElementById('phone').value,
+    phone: currentPhone,
     status: status,
-    plusOnes: status === 'going' && plusOnesRadio ? parseInt(plusOnesRadio.value) : 0
+    plusOnes: plusOnesRadio ? parseInt(plusOnesRadio.value) : 0
   };
 
   try {
-    const response = await fetch(`/api/parties/${partyId}/rsvp`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(formData)
-    });
+    let response;
+    if (isEditMode) {
+      response = await fetch(`/api/parties/${partyId}/rsvp/${existingRsvpId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+    } else {
+      response = await fetch(`/api/parties/${partyId}/rsvp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+    }
 
     const data = await response.json();
 
@@ -145,7 +214,6 @@ rsvpForm.addEventListener('submit', async (e) => {
     rsvpSuccess.style.display = 'block';
     rsvpForm.style.display = 'none';
 
-    // Reload party to update guest list
     loadParty();
 
   } catch (error) {
@@ -153,9 +221,8 @@ rsvpForm.addEventListener('submit', async (e) => {
     rsvpError.style.display = 'block';
   } finally {
     rsvpBtn.disabled = false;
-    rsvpBtn.textContent = 'Submit RSVP';
+    rsvpBtn.textContent = isEditMode ? 'Update RSVP' : 'Submit RSVP';
   }
 });
 
-// Load party on page load
 loadParty();
