@@ -74,9 +74,12 @@ function renderGuestList(rsvps) {
           <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
           ${rsvp.phone ? `<span style="color: #999; font-size: 14px;"> (${rsvp.phone})</span>` : ''}
         </div>
-        <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
-          ${rsvp.status === 'going' ? 'Going' : 'Not going'}
-        </span>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
+            ${rsvp.status === 'going' ? 'Going' : 'Not going'}
+          </span>
+          <button type="button" onclick="deleteRsvp(${rsvp.id})" class="delete-btn" title="Delete RSVP">x</button>
+        </div>
       </div>
     `;
   }).join('');
@@ -85,6 +88,25 @@ function renderGuestList(rsvps) {
     <p style="color: #666; margin-bottom: 12px;">${totalGoing} attending, ${notGoingCount} not going</p>
     ${html}
   `;
+}
+
+async function deleteRsvp(rsvpId) {
+  if (!confirm('Delete this RSVP?')) return;
+
+  try {
+    const response = await fetch(`/api/parties/edit/${token}/rsvp/${rsvpId}`, {
+      method: 'DELETE'
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || 'Failed to delete RSVP');
+    }
+
+    loadParty();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 function showError() {

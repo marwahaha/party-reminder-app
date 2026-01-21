@@ -122,4 +122,25 @@ router.put('/edit/:token', (req, res) => {
   }
 });
 
+// Delete RSVP by edit token
+router.delete('/edit/:token/rsvp/:rsvpId', (req, res) => {
+  try {
+    const party = db.getPartyByEditToken.get(req.params.token);
+    if (!party) {
+      return res.status(404).json({ error: 'Party not found' });
+    }
+
+    const result = db.deleteRsvp.run(req.params.rsvpId, party.id);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ error: 'RSVP not found' });
+    }
+
+    res.json({ message: 'RSVP deleted' });
+  } catch (error) {
+    console.error('Error deleting RSVP:', error);
+    res.status(500).json({ error: 'Failed to delete RSVP' });
+  }
+});
+
 module.exports = router;

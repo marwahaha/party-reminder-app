@@ -90,6 +90,10 @@ const markReminder2hSent = db.prepare(`
   UPDATE rsvps SET reminder_2h = 1 WHERE id = ?
 `);
 
+const deleteRsvp = db.prepare(`
+  DELETE FROM rsvps WHERE id = ? AND party_id = ?
+`);
+
 module.exports = {
   db,
   createParty,
@@ -98,6 +102,7 @@ module.exports = {
   updateParty,
   createRsvp,
   getRsvpsByPartyId,
+  deleteRsvp,
   getRsvpsNeedingReminder2d,
   getRsvpsNeedingReminder2h,
   markReminder2dSent,
