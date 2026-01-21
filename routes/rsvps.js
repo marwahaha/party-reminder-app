@@ -28,7 +28,8 @@ router.get('/:partyId/rsvp/check', (req, res) => {
           id: rsvp.id,
           name: rsvp.name,
           status: rsvp.status,
-          plusOnes: rsvp.plus_ones || 0
+          plusOnes: rsvp.plus_ones || 0,
+          message: rsvp.message || ''
         }
       });
     } else {
@@ -44,7 +45,7 @@ router.get('/:partyId/rsvp/check', (req, res) => {
 router.post('/:partyId/rsvp', async (req, res) => {
   try {
     const { partyId } = req.params;
-    const { name, phone, status, plusOnes } = req.body;
+    const { name, phone, status, plusOnes, message } = req.body;
 
     if (!name || !status || !phone) {
       return res.status(400).json({ error: 'Name, phone, and status are required' });
@@ -67,7 +68,8 @@ router.post('/:partyId/rsvp', async (req, res) => {
       return res.status(400).json({ error: 'Phone number already has an RSVP' });
     }
 
-    const result = db.createRsvp.run(partyId, name, phone, status, plusOnesCount);
+    const rsvpMessage = message ? message.trim().slice(0, 500) : null;
+    const result = db.createRsvp.run(partyId, name, phone, status, plusOnesCount, rsvpMessage);
 
     if (status === 'going') {
       await sms.sendConfirmation(phone, party.title, party.date_time, party.location);
@@ -93,7 +95,7 @@ router.post('/:partyId/rsvp', async (req, res) => {
 router.put('/:partyId/rsvp/:rsvpId', async (req, res) => {
   try {
     const { partyId, rsvpId } = req.params;
-    const { name, status, plusOnes } = req.body;
+    const { name, status, plusOnes, message } = req.body;
 
     if (!name || !status) {
       return res.status(400).json({ error: 'Name and status are required' });
@@ -110,7 +112,8 @@ router.put('/:partyId/rsvp/:rsvpId', async (req, res) => {
       return res.status(404).json({ error: 'Party not found' });
     }
 
-    db.updateRsvp.run(name, status, plusOnesCount, rsvpId);
+    const rsvpMessage = message ? message.trim().slice(0, 500) : null;
+    db.updateRsvp.run(name, status, plusOnesCount, rsvpMessage, rsvpId);
 
     res.json({
       id: rsvpId,

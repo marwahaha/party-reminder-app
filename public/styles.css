@@ -214,13 +214,24 @@ button:disabled {
 .guest-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   padding: 12px 0;
   border-bottom: 1px solid #eee;
 }
 
+.guest-info {
+  flex: 1;
+}
+
 .guest-name {
   font-weight: 500;
+}
+
+.guest-message {
+  font-size: 14px;
+  color: #666;
+  font-style: italic;
+  margin-top: 4px;
 }
 
 .guest-status {

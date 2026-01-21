@@ -22,12 +22,20 @@ db.exec(`
     phone TEXT,
     status TEXT NOT NULL CHECK (status IN ('going', 'not_going')),
     plus_ones INTEGER DEFAULT 0,
+    message TEXT,
     reminder_2d INTEGER DEFAULT 0,
     reminder_2h INTEGER DEFAULT 0,
     created_at TEXT DEFAULT (datetime('now')),
     FOREIGN KEY (party_id) REFERENCES parties(id)
   );
 `);
+
+// Migration: Add message column if it doesn't exist
+try {
+  db.exec(`ALTER TABLE rsvps ADD COLUMN message TEXT`);
+} catch (e) {
+  // Column already exists
+}
 
 // Party functions
 const createParty = db.prepare(`
@@ -50,8 +58,8 @@ const updateParty = db.prepare(`
 
 // RSVP functions
 const createRsvp = db.prepare(`
-  INSERT INTO rsvps (party_id, name, phone, status, plus_ones)
-  VALUES (?, ?, ?, ?, ?)
+  INSERT INTO rsvps (party_id, name, phone, status, plus_ones, message)
+  VALUES (?, ?, ?, ?, ?, ?)
 `);
 
 const getRsvpsByPartyId = db.prepare(`
@@ -63,7 +71,7 @@ const getRsvpByPhone = db.prepare(`
 `);
 
 const updateRsvp = db.prepare(`
-  UPDATE rsvps SET name = ?, status = ?, plus_ones = ? WHERE id = ?
+  UPDATE rsvps SET name = ?, status = ?, plus_ones = ?, message = ? WHERE id = ?
 `);
 
 const getRsvpsNeedingReminder2d = db.prepare(`

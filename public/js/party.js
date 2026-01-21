@@ -109,9 +109,13 @@ function renderGuestList(rsvps) {
 
   const html = rsvps.map(rsvp => {
     const plusOnesText = rsvp.plusOnes > 0 ? ` +${rsvp.plusOnes}` : '';
+    const messageHtml = rsvp.message ? `<div class="guest-message">"${escapeHtml(rsvp.message)}"</div>` : '';
     return `
       <div class="guest-item">
-        <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
+        <div class="guest-info">
+          <span class="guest-name">${escapeHtml(rsvp.name)}${plusOnesText}</span>
+          ${messageHtml}
+        </div>
         <span class="guest-status ${rsvp.status === 'going' ? 'going' : 'not-going'}">
           ${rsvp.status === 'going' ? 'Going' : 'Not going'}
         </span>
@@ -180,6 +184,7 @@ phoneForm.addEventListener('submit', async (e) => {
 
       // Fill in existing data
       document.getElementById('name').value = data.rsvp.name;
+      document.getElementById('message').value = data.rsvp.message || '';
       if (data.rsvp.status === 'going') {
         document.getElementById('going').checked = true;
       } else {
@@ -221,7 +226,8 @@ rsvpForm.addEventListener('submit', async (e) => {
     name: document.getElementById('name').value,
     phone: currentPhone,
     status: status,
-    plusOnes: plusOnesRadio ? parseInt(plusOnesRadio.value) : 0
+    plusOnes: plusOnesRadio ? parseInt(plusOnesRadio.value) : 0,
+    message: document.getElementById('message').value
   };
 
   try {
@@ -285,6 +291,7 @@ async function handlePrefilledPhone() {
       rsvpBtn.textContent = 'Update RSVP';
 
       document.getElementById('name').value = data.rsvp.name;
+      document.getElementById('message').value = data.rsvp.message || '';
       if (data.rsvp.status === 'going') {
         document.getElementById('going').checked = true;
       } else {
