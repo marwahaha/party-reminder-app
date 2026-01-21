@@ -153,9 +153,7 @@ rsvpForm.addEventListener('submit', async (e) => {
 
     rsvpSuccess.textContent = data.message;
     rsvpSuccess.style.display = 'block';
-    rsvpForm.reset();
-    plusOnesGroup.style.display = 'none';
-    document.getElementById('justMe').checked = true;
+    rsvpForm.style.display = 'none';
 
     // Reload party to update guest list
     loadParty();
